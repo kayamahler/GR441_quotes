@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Je mange !</title>
+
+<style>
+    body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #fff;
+        font-family: Arial, sans-serif;
+        cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><text y='28' font-size='28'>🍎</text></svg>") 16 16, auto;
+    }
+
+    #texte {
+        font-size: 80px;
+        font-weight: bold;
+    }
+
+    #texte span {
+        display: inline-block;
+        transition: transform 0.4s ease, opacity 0.4s ease;
+        cursor: inherit;
+    }
+
+    /* état mangé */
+    #texte span.mange {
+        transform: scale(0) rotate(20deg);
+        opacity: 0;
+    }
+
+    /* réapparition en douceur */
+    #texte span.reviens {
+        transform: scale(1);
+        opacity: 1;
+        transition: transform 0.4s ease, opacity 0.4s ease;
+    }
+</style>
+</head>
+<body>
+
+<div id="texte"></div>
+
+
+<script>
+    const phrase = "Je mange !";
+    const container = document.getElementById("texte");
+    const croc = document.getElementById("crocSound");
+
+    phrase.split("").forEach(char => {
+        const span = document.createElement("span");
+        span.textContent = char === " " ? "\u00A0" : char;
+
+        span.addEventListener("mouseover", () => {
+            if (!span.classList.contains("mange")) {
+                span.classList.add("mange");
+                croc.currentTime = 0;
+                croc.play();
+
+                // Réapparition après 3 secondes
+                setTimeout(() => {
+                    span.classList.remove("mange");
+                    span.classList.add("reviens");
+
+                    // supprime la classe après animation pour réutiliser l'effet
+                    setTimeout(() => {
+                        span.classList.remove("reviens");
+                    }, 400);
+s
+                }, 3000);
+            }
+        });
+
+        container.appendChild(span);
+    });
+</script>
+
+</body>
+</html>
+
+
+<nav><a href="index.html">retour</nav>
+	<link rel="stylesheet" href="navigation.css">

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Mini Juego Montañas Mejorado</title>
+
+
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&display=swap');
+
+body{
+      font-family: "Orbitron", sans-serif;
+
+}
+
+/* Si dessous, tout etait ecrit par chatGPT
+
+je ne comprends rien mais j'ai changer les couleurs 
+ */
+
+body, html {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(#ffa500, #87ceeb);
+    transition: background 1s;
+}
+
+/* Paisaje */
+#paisaje {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 300px;
+    z-index: 1;
+}
+
+/* Montañas */
+.montana {
+    position: absolute;
+    bottom: 0;
+    width: 0;
+    height: 0;
+    border-left: 80px solid transparent;
+    border-right: 80px solid transparent;
+    border-bottom: 150px solid #2e8b57;
+    transition: border-bottom-color 1s;
+}
+
+/* Obstáculos */
+.obstaculo {
+    position: absolute;
+    bottom: 50px;
+    width: 30px;
+    height: 50px;
+    background: #8b0000;
+    border-radius: 5px;
+    z-index: 2;
+}
+
+/* Muñeco */
+#muneco {
+    position: absolute;
+    bottom: 50px;
+    left: 50px;
+    width: 40px;
+    height: 60px;
+    background: #ffcc00;
+    border-radius: 5px;
+    z-index: 3;
+}
+
+/* Suelo */
+#suelo {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 50px;
+    background: #654321;
+    z-index: 2;
+}
+
+/* Puntuación */
+#puntos {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 24px;
+    color: white;
+    font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<div id="puntos">Puntos: 0</div>
+
+<!-- Paisaje -->
+<div id="paisaje"></div>
+
+<!-- Muñeco -->
+<div id="muneco"></div>
+
+<!-- Suelo -->
+<div id="suelo"></div>
+
+<!-- Sonido salto -->
+<audio id="saltoSonido">
+    <source src="https://www.soundjay.com/human/sounds/grunt-1.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const muneco = document.getElementById("muneco");
+const puntosDisplay = document.getElementById("puntos");
+const pais = document.getElementById("paisaje");
+const saltoSonido = document.getElementById("saltoSonido");
+
+let posX = 50;
+let posY = 50;
+let velocidadSalto = 0;
+let saltando = false;
+let gravedad = 1.2; // más suave
+let suelo = 50;
+let puntos = 0;
+
+// Crear paisaje con montañas
+const montanas = [];
+for(let i=0;i<7;i++){
+    const m = document.createElement("div");
+    m.classList.add("montana");
+    m.style.left = (i*250) + "px";
+    m.style.borderBottomColor = `hsl(${Math.random()*120+100}, 60%, 35%)`;
+    m.style.height = (Math.random()*100 + 100) + "px";
+    pais.appendChild(m);
+    montanas.push(m);
+}
+
+// Obstáculos
+const obstaculos = [];
+function crearObstaculo(){
+    const obs = document.createElement("div");
+    obs.classList.add("obstaculo");
+    obs.style.left = window.innerWidth + "px";
+    document.body.appendChild(obs);
+    obstaculos.push(obs);
+}
+
+// Animación principal
+function animar(){
+    // Salto
+    if(saltando){
+        posY += velocidadSalto;
+        velocidadSalto -= gravedad;
+        if(posY <= suelo){
+            posY = suelo;
+            saltando = false;
+            velocidadSalto = 0;
+        }
+        muneco.style.bottom = posY + "px";
+    }
+
+    // Montañas (parallax)
+    montanas.forEach(m => {
+        let x = parseInt(m.style.left);
+        x -= 2; // más lento que obstáculos
+        if(x < -200) x = window.innerWidth + Math.random()*300;
+        m.style.left = x + "px";
+    });
+
+    // Obstáculos y colisiones
+    obstaculos.forEach((obs,i)=>{
+        let x = parseInt(obs.style.left);
+        x -= 5;
+        obs.style.left = x + "px";
+
+        // Colisión precisa
+        const munecoRect = muneco.getBoundingClientRect();
+        const obsRect = obs.getBoundingClientRect();
+        if(!(munecoRect.right < obsRect.left || 
+             munecoRect.left > obsRect.right ||
+             munecoRect.bottom < obsRect.top ||
+             munecoRect.top > obsRect.bottom)){
+            alert("¡Chocaste! Puntos: " + puntos);
+            window.location.reload();
+        }
+
+        // Obstáculo desaparecido
+        if(x < -50){
+            obs.remove();
+            obstaculos.splice(i,1);
+            puntos += 10;
+            puntosDisplay.textContent = "Puntos: " + puntos;
+
+            // Cambiar color de fondo y montañas
+            const hue = Math.random()*360;
+            document.body.style.background = `linear-gradient(hsl(${hue},80%,60%), hsl(${(hue+60)%360},70%,50%))`;
+            montanas.forEach(mtn=>{
+                mtn.style.borderBottomColor = `hsl(${Math.random()*360},60%,35%)`;
+            });
+        }
+    });
+
+    requestAnimationFrame(animar);
+}
+animar();
+
+// Crear obstáculos cada 3 segundos
+setInterval(crearObstaculo, 3000);
+
+// Controles
+document.addEventListener("keydown", (e)=>{
+    if(e.key.toLowerCase() === "m" && !saltando){
+        saltando = true;
+        velocidadSalto = 22; // salto más largo
+        saltoSonido.currentTime = 0;
+        saltoSonido.play();
+    }
+    if(e.key.toLowerCase() === "n"){
+        posX += 10;
+        if(posX > window.innerWidth - 40) posX = window.innerWidth - 40;
+        muneco.style.left = posX + "px";
+    }
+});
+</script>
+
+</body>
+</html>
+
+<nav><a href="index.html">retour</nav>
+	<link rel="stylesheet" href="navigation.css">

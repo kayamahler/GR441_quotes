@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Confettis 🎉</title>
+
+  
+    <link rel="stylesheet" href="navigation.css">
+
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #111;
+        }
+        canvas {
+            display: block;
+        }
+        nav {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 10;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            background: rgba(0,0,0,0.6);
+            padding: 8px 12px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="index.html">Retour</a>
+</nav>
+
+<canvas id="confetti"></canvas>
+
+<script>
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const confettis = [];
+    const couleurs = ["red", "yellow", "blue", "green", "pink", "orange"];
+
+    for (let i = 0; i < 150; i++) {
+        confettis.push({
+            x: Math.random() * canvas.width,
+            y: canvas.height + Math.random() * canvas.height,
+            size: Math.random() * 6 + 4,
+            color: couleurs[Math.floor(Math.random() * couleurs.length)],
+            speedY: Math.random() * 6 + 4,
+            speedX: Math.random() * 4 - 2
+        });
+    }
+
+    function animation() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        confettis.forEach(c => {
+            ctx.fillStyle = c.color;
+            ctx.fillRect(c.x, c.y, c.size, c.size);
+
+            c.y -= c.speedY;
+            c.x += c.speedX;
+
+            if (c.y < -10) {
+                c.y = canvas.height + 10;
+                c.x = Math.random() * canvas.width;
+            }
+        });
+
+        requestAnimationFrame(animation);
+    }
+
+    animation();
+
+    window.addEventListener("resize", () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    });
+</script>
+
+</body>
+</html>
+<nav><a href="index.html">retour</nav>
+	<link rel="stylesheet" href="navigation.css">
